@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 机器人平台 - Magic Shrimp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #000;
+            --white: #fff;
+            --gray-300: #d2d2d7;
+            --gray-400: #86868b;
+            --gray-500: #6e6e73;
+            --gray-600: #424245;
+            --glass-light: rgba(255, 255, 255, 0.1);
+            --glass-medium: rgba(255, 255, 255, 0.15);
+            --glass-dark: rgba(255, 255, 255, 0.08);
+            --transition: all 0.6s cubic-bezier(0.215, 0.61, 0.355, 1);
+            --transition-fast: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #000 0%, #1a1a1a 50%, #000 100%);
+            color: var(--white);
+            line-height: 1.5;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(100, 200, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(150, 100, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: var(--glass-dark);
+            backdrop-filter: saturate(180%) blur(30px);
+            -webkit-backdrop-filter: saturate(180%) blur(30px);
+            border-bottom: 1px solid var(--glass-light);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 22px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-logo {
+            font-size: 21px;
+            font-weight: 600;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff 0%, #d2d2d7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-back {
+            color: var(--gray-300);
+            text-decoration: none;
+            font-size: 14px;
+            transition: var(--transition-fast);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-light);
+            background: var(--glass-dark);
+        }
+
+        .nav-back:hover {
+            color: #64c8ff;
+            border-color: rgba(100, 200, 255, 0.5);
+        }
+
+        /* Main Content */
+        main {
+            position: relative;
+            z-index: 1;
+            padding-top: 80px;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 60vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 80px 22px;
+        }
+
+        .hero-icon {
+            font-size: 120px;
+            margin-bottom: 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hero-title {
+            font-size: clamp(40px, 8vw, 64px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fff 0%, #64c8ff 50%, #9664ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(18px, 3vw, 28px);
+            color: var(--gray-400);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Section */
+        section {
+            padding: 100px 22px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: clamp(32px, 6vw, 48px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #fff 0%, #64c8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Feature Grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .feature-card {
+            background: var(--glass-medium);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-light);
+            border-radius: 24px;
+            padding: 40px;
+            transition: var(--transition-fast);
+        }
+
+        .feature-card:hover {
+            background: var(--glass-light);
+            border-color: rgba(100, 200, 255, 0.5);
+            transform: translateY(-8px);
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .feature-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #64c8ff;
+        }
+
+        .feature-desc {
+            font-size: 16px;
+            color: var(--gray-400);
+            line-height: 1.6;
+        }
+
+        /* Demo Section */
+        .demo-container {
+            background: var(--glass-medium);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-light);
+            border-radius: 24px;
+            padding: 60px 40px;
+            margin-bottom: 60px;
+        }
+
+        .demo-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 40px;
+            color: #64c8ff;
+        }
+
+        /* Chat Demo */
+        .chat-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-light);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 80%;
+            word-wrap: break-word;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #64c8ff 0%, #9664ff 100%);
+            color: var(--white);
+        }
+
+        .message.robot {
+            align-self: flex-start;
+            background: var(--glass-light);
+            color: var(--gray-300);
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            background: var(--glass-dark);
+            border: 1px solid var(--glass-light);
+            border-radius: 20px;
+            padding: 10px 16px;
+            color: var(--white);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition-fast);
+        }
+
+        .chat-input input:focus {
+            border-color: rgba(100, 200, 255, 0.5);
+            background: var(--glass-light);
+        }
+
+        .chat-input button {
+            background: linear-gradient(135deg, #64c8ff 0%, #9664ff 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 20px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition-fast);
+        }
+
+        .chat-input button:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Emotion Recognition Demo */
+        .emotion-demo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .emotion-item {
+            background: var(--glass-dark);
+            border: 1px solid var(--glass-light);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .emotion-item:hover {
+            background: var(--glass-light);
+            border-color: rgba(100, 200, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        .emotion-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .emotion-label {
+            font-size: 14px;
+            color: var(--gray-400);
+        }
+
+        .emotion-item.active {
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.3) 0%, rgba(150, 100, 255, 0.3) 100%);
+            border-color: rgba(100, 200, 255, 0.5);
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .stat-card {
+            background: var(--glass-dark);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-light);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #64c8ff;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--gray-400);
+        }
+
+        /* Content */
+        .content-section {
+            background: var(--glass-dark);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-light);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .content-section h3 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #64c8ff;
+        }
+
+        .content-section p {
+            font-size: 16px;
+            color: var(--gray-300);
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .content-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .content-section li {
+            padding: 12px 0;
+            padding-left: 30px;
+            position: relative;
+            color: var(--gray-300);
+            font-size: 16px;
+        }
+
+        .content-section li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #64c8ff;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--glass-dark);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-light);
+            padding: 40px 22px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-text {
+            font-size: 12px;
+            color: var(--gray-400);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            section {
+                padding: 60px 22px;
+            }
+
+            .demo-container {
+                padding: 40px 24px;
+            }
+
+            .chat-container {
+                height: 300px;
+            }
+
+            .message {
+                max-width: 100%;
+            }
+
+            .emotion-demo {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Magic Shrimp</a>
+            <a href="index.html#works" class="nav-back">← 返回作品</a>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-icon">🤖</div>
+            <h1 class="hero-title">AI 机器人平台</h1>
+            <p class="hero-subtitle">多模态交互的智能机器人产品设计</p>
+        </section>
+
+        <!-- Overview -->
+        <section>
+            <h2 class="section-title">项目概述</h2>
+            <div class="content-section">
+                <p>一个集成语音、视觉、触觉多模态交互的智能机器人平台。通过大模型驱动的对话系统，机器人可以理解复杂的用户意图，执行多样化的任务，并提供个性化的交互体验。</p>
+                <p>系统采用模块化架构，支持快速定制和扩展，可应用于家庭、教育、医疗等多个领域。</p>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section>
+            <h2 class="section-title">核心功能</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">💬</div>
+                    <h3 class="feature-title">多模态对话</h3>
+                    <p class="feature-desc">支持语音、文字、手势识别，自然流畅的交互体验</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">😊</div>
+                    <h3 class="feature-title">情感识别</h3>
+                    <p class="feature-desc">理解用户情绪和意图，提供同理心的回应</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3 class="feature-title">任务执行</h3>
+                    <p class="feature-desc">自主规划和执行复杂任务，支持多步骤操作</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🧠</div>
+                    <h3 class="feature-title">学习适应</h3>
+                    <p class="feature-desc">从交互中持续学习用户偏好，个性化服务</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3 class="feature-title">安全交互</h3>
+                    <p class="feature-desc">内置安全机制和伦理约束，保护用户隐私</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔌</div>
+                    <h3 class="feature-title">设备集成</h3>
+                    <p class="feature-desc">支持与智能家居、IoT 设备无缝集成</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Demo -->
+        <section>
+            <h2 class="section-title">功能演示</h2>
+            
+            <!-- Chat Demo -->
+            <div class="demo-container">
+                <h3 class="demo-title">💬 对话交互演示</h3>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message robot">👋 你好！我是 AI 机器人助手，很高兴认识你！</div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="输入你的问题..." onkeypress="handleChatInput(event)">
+                        <button onclick="sendMessage()">发送</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emotion Recognition Demo -->
+            <div class="demo-container">
+                <h3 class="demo-title">😊 情感识别演示</h3>
+                <p style="color: var(--gray-400); margin-bottom: 20px;">点击下方表情，机器人会识别你的情绪并做出相应回应</p>
+                <div class="emotion-demo">
+                    <div class="emotion-item" onclick="recognizeEmotion('happy', this)">
+                        <div class="emotion-icon">😊</div>
+                        <div class="emotion-label">开心</div>
+                    </div>
+                    <div class="emotion-item" onclick="recognizeEmotion('sad', this)">
+                        <div class="emotion-icon">😢</div>
+                        <div class="emotion-label">难过</div>
+                    </div>
+                    <div class="emotion-item" onclick="recognizeEmotion('angry', this)">
+                        <div class="emotion-icon">😠</div>
+                        <div class="emotion-label">生气</div>
+                    </div>
+                    <div class="emotion-item" onclick="recognizeEmotion('confused', this)">
+                        <div class="emotion-icon">😕</div>
+                        <div class="emotion-label">困惑</div>
+                    </div>
+                    <div class="emotion-item" onclick="recognizeEmotion('excited', this)">
+                        <div class="emotion-icon">🤩</div>
+                        <div class="emotion-label">兴奋</div>
+                    </div>
+                    <div class="emotion-item" onclick="recognizeEmotion('tired', this)">
+                        <div class="emotion-icon">😴</div>
+                        <div class="emotion-label">疲惫</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Performance Stats -->
+        <section>
+            <h2 class="section-title">性能指标</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">92%</div>
+                    <div class="stat-label">对话准确率</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">< 500ms</div>
+                    <div class="stat-label">响应时间</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">4.9/5.0</div>
+                    <div class="stat-label">用户满意度</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">95%</div>
+                    <div class="stat-label">系统可用性</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tech Stack -->
+        <section>
+            <h2 class="section-title">技术栈</h2>
+            <div class="content-section">
+                <h3>对话系统</h3>
+                <ul>
+                    <li>LLaMA 2 - 大语言模型基础</li>
+                    <li>微调模型 - 特定领域优化</li>
+                    <li>对话管理 - 上下文维护和状态管理</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>语音与视觉</h3>
+                <ul>
+                    <li>Whisper - 语音识别</li>
+                    <li>TTS 引擎 - 文字转语音</li>
+                    <li>Vision Transformer - 视觉理解</li>
+                    <li>CLIP - 多模态对齐</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>运动与控制</h3>
+                <ul>
+                    <li>ROS 2 - 机器人操作系统</li>
+                    <li>动作规划库 - 轨迹生成</li>
+                    <li>实时控制系统 - 低延迟执行</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>学习框架</h3>
+                <ul>
+                    <li>强化学习 - 策略优化</li>
+                    <li>模仿学习 - 从演示学习</li>
+                    <li>在线学习 - 实时适应</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Applications -->
+        <section>
+            <h2 class="section-title">应用场景</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🏠</div>
+                    <h3 class="feature-title">家庭助手</h3>
+                    <p class="feature-desc">日常生活辅助、陪伴、家务管理</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3 class="feature-title">教育机器人</h3>
+                    <p class="feature-desc">个性化教学、互动学习、知识讲解</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚕️</div>
+                    <h3 class="feature-title">医疗护理</h3>
+                    <p class="feature-desc">老年人护理、康复辅助、健康监测</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏭</div>
+                    <h3 class="feature-title">工业应用</h3>
+                    <p class="feature-desc">工厂自动化、质量检测、协作作业</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🍽️</div>
+                    <h3 class="feature-title">服务机器人</h3>
+                    <p class="feature-desc">酒店、餐厅、零售等场景服务</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎮</div>
+                    <h3 class="feature-title">娱乐陪伴</h3>
+                    <p class="feature-desc">游戏互动、故事讲述、社交陪伴</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results -->
+        <section>
+            <h2 class="section-title">项目成果</h2>
+            <div class="content-section">
+                <h3>完成度与质量</h3>
+                <ul>
+                    <li>完成度：90% - 大部分功能已实现</li>
+                    <li>代码质量：95% 测试覆盖率</li>
+                    <li>文档完整性：完整的 API 文档和集成指南</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>性能表现</h3>
+                <ul>
+                    <li>对话准确率：92% - 复杂意图理解</li>
+                    <li>响应时间：< 500ms - 实时交互体验</li>
+                    <li>系统可用性：95% - 高可靠性</li>
+                    <li>支持语言：10+ 种语言</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>用户反馈</h3>
+                <ul>
+                    <li>用户满意度：4.9/5.0 - 高度认可</li>
+                    <li>易用性评分：4.8/5.0</li>
+                    <li>推荐度：92% 用户愿意推荐</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p class="footer-text">© 2026 Magic Shrimp. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const emotionResponses = {
+            'happy': '😊 太好了！你的开心感染了我，让我们一起享受美好时光吧！',
+            'sad': '😢 我看到你有些难过。需要我帮助你吗？我可以陪伴你。',
+            'angry': '😠 我感受到你的情绪。深呼吸，让我们一起冷静下来。',
+            'confused': '😕 看起来你有些困惑。我可以帮你解释或提供更多信息。',
+            'excited': '🤩 哇！你的兴奋劲儿太棒了！让我们一起做些有趣的事！',
+            'tired': '😴 你看起来很疲惫。也许你需要休息一下？我可以帮你放松。'
+        };
+
+        const chatExamples = [
+            '你能帮我做什么？',
+            '今天天气怎么样？',
+            '给我讲个笑话',
+            '帮我设置闹钟',
+            '播放我喜欢的音乐'
+        ];
+
+        let currentExampleIndex = 0;
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessage(message, 'user');
+                input.value = '';
+                
+                // Simulate robot response
+                setTimeout(() => {
+                    const responses = [
+                        '我理解了。让我为你处理这个请求...',
+                        '好的，我正在处理你的请求...',
+                        '这是个很好的问题！让我来帮你...',
+                        '我已经收到你的信息，正在分析中...'
+                    ];
+                    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                    addMessage(randomResponse, 'robot');
+                }, 500);
+            }
+        }
+
+        function handleChatInput(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function addMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.textContent = text;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function recognizeEmotion(emotion, element) {
+            // Remove active class from all items
+            document.querySelectorAll('.emotion-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to clicked item
+            element.classList.add('active');
+            
+            // Add robot response
+            const response = emotionResponses[emotion];
+            addMessage(response, 'robot');
+        }
+
+        // Add initial example message
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                addMessage('你可以尝试问我：' + chatExamples[0], 'robot');
+            }, 500);
+        });
+    </script>
+</body>
+</html>

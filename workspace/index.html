@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Shrimp - AI Product Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #000;
+            --white: #fff;
+            --gray-100: #f5f5f7;
+            --gray-200: #e8e8ed;
+            --gray-300: #d2d2d7;
+            --gray-400: #86868b;
+            --gray-500: #6e6e73;
+            --gray-600: #424245;
+            --glass-light: rgba(255, 255, 255, 0.1);
+            --glass-medium: rgba(255, 255, 255, 0.15);
+            --glass-dark: rgba(255, 255, 255, 0.08);
+            --transition: all 0.6s cubic-bezier(0.215, 0.61, 0.355, 1);
+            --transition-fast: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #000 0%, #1a1a1a 50%, #000 100%);
+            color: var(--white);
+            line-height: 1.5;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(100, 200, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(150, 100, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: var(--glass-dark);
+            backdrop-filter: saturate(180%) blur(30px);
+            -webkit-backdrop-filter: saturate(180%) blur(30px);
+            border-bottom: 1px solid var(--glass-light);
+            animation: slideDown 0.8s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 22px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-logo {
+            font-size: 21px;
+            font-weight: 600;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff 0%, #d2d2d7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--gray-300);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 400;
+            transition: var(--transition-fast);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #64c8ff, #9664ff);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--white);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 22px 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 40px;
+            background: var(--glass-medium);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid var(--glass-light);
+            box-shadow: 
+                0 0 60px rgba(100, 200, 255, 0.3),
+                inset 0 0 60px rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transform: scale(0.8);
+            animation: fadeInUp 1s ease forwards 0.2s;
+        }
+
+        .hero-name {
+            font-size: clamp(48px, 10vw, 96px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s ease forwards 0.4s;
+            background: linear-gradient(135deg, #fff 0%, #64c8ff 50%, #9664ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-tagline {
+            font-size: clamp(24px, 4vw, 32px);
+            font-weight: 500;
+            color: var(--gray-300);
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s ease forwards 0.6s;
+        }
+
+        .hero-title {
+            font-size: clamp(18px, 2.5vw, 21px);
+            font-weight: 400;
+            color: var(--gray-400);
+            letter-spacing: -0.01em;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s ease forwards 0.8s;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Section Common */
+        section {
+            padding: 120px 22px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            font-size: clamp(40px, 8vw, 64px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 60px;
+            text-align: center;
+            background: linear-gradient(135deg, #fff 0%, #64c8ff 50%, #9664ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* About Section */
+        .about {
+            background: linear-gradient(180deg, transparent 0%, var(--glass-dark) 50%, transparent 100%);
+        }
+
+        .about-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+            background: var(--glass-medium);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-light);
+            border-radius: 32px;
+            padding: 60px 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+        }
+
+        .about-content:hover {
+            background: var(--glass-light);
+            border-color: var(--glass-medium);
+            transform: translateY(-8px);
+        }
+
+        .about-text {
+            font-size: clamp(21px, 3vw, 28px);
+            font-weight: 500;
+            line-height: 1.6;
+            color: var(--gray-300);
+            letter-spacing: -0.02em;
+        }
+
+        .about-text p {
+            margin-bottom: 24px;
+        }
+
+        /* Achievements Section */
+        .achievements {
+            background: transparent;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .achievement-card {
+            background: var(--glass-medium);
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            transition: var(--transition-fast);
+            border: 1px solid var(--glass-light);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .achievement-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(100, 200, 255, 0.2) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .achievement-card:hover {
+            background: var(--glass-light);
+            border-color: rgba(100, 200, 255, 0.5);
+            transform: translateY(-12px);
+            box-shadow: 0 20px 60px rgba(100, 200, 255, 0.2);
+        }
+
+        .achievement-card:hover::before {
+            opacity: 1;
+        }
+
+        .achievement-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .achievement-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff 0%, #64c8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .achievement-desc {
+            font-size: 17px;
+            color: var(--gray-400);
+            line-height: 1.5;
+        }
+
+        /* Works Section */
+        .works {
+            background: transparent;
+        }
+
+        .works-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+        }
+
+        .work-card {
+            background: var(--glass-dark);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: var(--transition-fast);
+            border: 1px solid var(--glass-light);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .work-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.1) 0%, rgba(150, 100, 255, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .work-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 20px 60px rgba(100, 200, 255, 0.2);
+            border-color: rgba(100, 200, 255, 0.5);
+        }
+
+        .work-card:hover::after {
+            opacity: 1;
+        }
+
+        .work-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.2) 0%, rgba(150, 100, 255, 0.2) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .work-content {
+            padding: 32px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .work-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff 0%, #64c8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .work-desc {
+            font-size: 17px;
+            color: var(--gray-400);
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .work-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .work-tag {
+            display: inline-block;
+            background: var(--glass-light);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--gray-300);
+            border: 1px solid var(--glass-medium);
+            transition: var(--transition-fast);
+        }
+
+        .work-tag:hover {
+            background: var(--glass-medium);
+            color: #64c8ff;
+        }
+
+        .work-link {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #64c8ff 0%, #9664ff 100%);
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition-fast);
+            box-shadow: 0 4px 15px rgba(100, 200, 255, 0.3);
+        }
+
+        .work-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(100, 200, 255, 0.5);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: var(--glass-medium);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-light);
+            border-radius: 32px;
+            padding: 60px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: var(--glass-light);
+            border: 1px solid var(--glass-medium);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: var(--transition-fast);
+        }
+
+        .modal-close:hover {
+            background: var(--glass-medium);
+            transform: rotate(90deg);
+        }
+
+        .modal-header {
+            margin-bottom: 30px;
+        }
+
+        .modal-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #fff 0%, #64c8ff 50%, #9664ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal-subtitle {
+            font-size: 18px;
+            color: var(--gray-400);
+        }
+
+        .modal-body {
+            margin-bottom: 30px;
+        }
+
+        .modal-section {
+            margin-bottom: 24px;
+        }
+
+        .modal-section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #64c8ff;
+            margin-bottom: 12px;
+        }
+
+        .modal-section-content {
+            font-size: 16px;
+            color: var(--gray-300);
+            line-height: 1.6;
+        }
+
+        .modal-section-content ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .modal-section-content li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .modal-section-content li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #64c8ff;
+        }
+
+        /* Contact Section */
+        .contact {
+            background: transparent;
+            text-align: center;
+        }
+
+        .contact-text {
+            font-size: clamp(32px, 6vw, 48px);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #fff 0%, #64c8ff 50%, #9664ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .contact-links {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .contact-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--gray-300);
+            text-decoration: none;
+            font-size: 17px;
+            transition: var(--transition-fast);
+            padding: 12px 24px;
+            border-radius: 980px;
+            border: 1px solid var(--glass-light);
+            background: var(--glass-dark);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(100, 200, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .contact-link:hover {
+            color: #64c8ff;
+            background: var(--glass-light);
+            border-color: rgba(100, 200, 255, 0.5);
+            transform: translateY(-4px);
+        }
+
+        .contact-link:hover::before {
+            left: 100%;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--glass-dark);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-light);
+            padding: 40px 22px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-text {
+            font-size: 12px;
+            color: var(--gray-400);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-image {
+                width: 150px;
+                height: 150px;
+            }
+
+            section {
+                padding: 80px 22px;
+            }
+
+            .achievements-grid,
+            .works-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-links {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .about-content {
+                padding: 40px 24px;
+            }
+
+            .modal-content {
+                padding: 40px 24px;
+            }
+        }
+
+        /* Scroll animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Cursor effect */
+        .cursor-glow {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(100, 200, 255, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+            box-shadow: 0 0 20px rgba(100, 200, 255, 0.3);
+        }
+
+        @media (hover: hover) {
+            .cursor-glow {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cursor glow effect -->
+    <div class="cursor-glow"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="nav-logo">Magic Shrimp</a>
+            <ul class="nav-links">
+                <li><a href="#about">About</a></li>
+                <li><a href="#achievements">Achievements</a></li>
+                <li><a href="blog.html">Blog</a></li>
+                <li><a href="timeline.html">Timeline</a></li>
+                <li><a href="skills.html">Skills</a></li>
+                <li><a href="media.html">Media</a></li>
+                <li><a href="#works">Works</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <img src="profile.jpg" alt="Magic Shrimp" class="hero-image">
+        <h1 class="hero-name">Magic Shrimp</h1>
+        <p class="hero-tagline">AI 狂热研究者</p>
+        <p class="hero-title">AI Product Manager</p>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <h2 class="section-title fade-in">About</h2>
+        <div class="about-content fade-in">
+            <div class="about-text">
+                <p>我是 Magic Shrimp，一名 AI 产品经理，专注于人工智能产品的设计与创新。</p>
+                <p>我相信 AI 技术正在重塑世界的每一个角落，而我致力于将这些前沿技术转化为触手可及的产品体验。</p>
+                <p>持续探索，永不停歇。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Achievements Section -->
+    <section id="achievements" class="achievements">
+        <h2 class="section-title fade-in">Achievements</h2>
+        <div class="achievements-grid">
+            <div class="achievement-card fade-in">
+                <div class="achievement-icon">🏆</div>
+                <h3 class="achievement-title">国家奖学金</h3>
+                <p class="achievement-desc">连续两年获得国家奖学金，全国仅0.2%学生获此殊荣</p>
+            </div>
+            <div class="achievement-card fade-in">
+                <div class="achievement-icon">🎓</div>
+                <h3 class="achievement-title">经亨颐奖学金</h3>
+                <p class="achievement-desc">杭州师范大学最高荣誉奖学金获得者</p>
+            </div>
+            <div class="achievement-card fade-in">
+                <div class="achievement-icon">🤖</div>
+                <h3 class="achievement-title">AI 产品经理</h3>
+                <p class="achievement-desc">深耕 AI 领域，专注于大模型应用与智能产品设计</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Works Section -->
+    <section id="works" class="works">
+        <h2 class="section-title fade-in">Works</h2>
+        <div class="works-grid">
+            <!-- AI Drone Project -->
+            <div class="work-card fade-in">
+                <div class="work-image">🚁</div>
+                <div class="work-content">
+                    <h3 class="work-title">智能无人机系统</h3>
+                    <p class="work-desc">基于大模型的自主导航和任务规划系统</p>
+                    <div class="work-tags">
+                        <span class="work-tag">AI</span>
+                        <span class="work-tag">无人机</span>
+                        <span class="work-tag">计算机视觉</span>
+                    </div>
+                    <a href="drone.html" class="work-link">查看详情 →</a>
+                </div>
+            </div>
+
+            <!-- AI Robot Project -->
+            <div class="work-card fade-in">
+                <div class="work-image">🤖</div>
+                <div class="work-content">
+                    <h3 class="work-title">AI 机器人平台</h3>
+                    <p class="work-desc">多模态交互的智能机器人产品设计</p>
+                    <div class="work-tags">
+                        <span class="work-tag">AI</span>
+                        <span class="work-tag">机器人</span>
+                        <span class="work-tag">NLP</span>
+                    </div>
+                    <a href="robot.html" class="work-link">查看详情 →</a>
+                </div>
+            </div>
+
+            <!-- AI Drone + Robot Integration -->
+            <div class="work-card fade-in">
+                <div class="work-image">✨</div>
+                <div class="work-content">
+                    <h3 class="work-title">无人机-机器人协作系统</h3>
+                    <p class="work-desc">多智能体协作的智能系统架构</p>
+                    <div class="work-tags">
+                        <span class="work-tag">AI</span>
+                        <span class="work-tag">多智能体</span>
+                        <span class="work-tag">系统设计</span>
+                    </div>
+                    <a href="integration.html" class="work-link">查看详情 →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <h2 class="section-title fade-in">Get in Touch</h2>
+        <p class="contact-text fade-in">Let's create something amazing together.</p>
+        <div class="contact-links fade-in">
+            <a href="mailto:1793564569@qq.com" class="contact-link">
+                ✉️ Email
+            </a>
+            <a href="tel:15068382316" class="contact-link">
+                💬 WeChat
+            </a>
+            <a href="#" class="contact-link">
+                🐦 Twitter
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p class="footer-text">© 2026 Magic Shrimp. All rights reserved.</p>
+    </footer>
+
+    <!-- Modals -->
+    <!-- Drone Modal -->
+    <div class="modal" id="droneModal">
+        <div class="modal-content">
+            <div class="modal-close" onclick="closeModal('drone')">×</div>
+            <div class="modal-header">
+                <h2 class="modal-title">🚁 智能无人机系统</h2>
+                <p class="modal-subtitle">基于大模型的自主导航和任务规划系统</p>
+            </div>
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h3 class="modal-section-title">项目概述</h3>
+                    <div class="modal-section-content">
+                        <p>这是一个融合计算机视觉、自然语言处理和强化学习的智能无人机系统。通过大模型理解用户意图，自动规划最优飞行路径，实现真正的自主导航。</p>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">核心功能</h3>
+                    <div class="modal-section-content">
+                        <ul>
+                            <li>自然语言任务理解 - 用户可以用自然语言描述任务</li>
+                            <li>实时环境感知 - 基于视觉的障碍物检测和避障</li>
+                            <li>智能路径规划 - 动态规划最优飞行轨迹</li>
+                            <li>自适应控制 - 根据环境自动调整飞行参数</li>
+                            <li>多任务协作 - 支持多架无人机协同作业</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">技术栈</h3>
+                    <div class="modal-section-content">
+                        <ul>
+                            <li>大模型：GPT-4 / Claude 用于意图理解</li>
+                            <li>视觉：YOLO v8 + 3D 重建算法</li>
+                            <li>规划：A* + RRT* 路径规划算法</li>
+                            <li>控制：PID + 模型预测控制（MPC）</li>
+                            <li>通信：ROS 2 + 实时通信协议</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">应用场景</h3>
+                    <div class="modal-section-content">
+                        <ul>
+                            <li>农业监测 - 精准农业数据采集</li>
+                            <li>灾难救援 - 快速勘察和物资投放</li>
+                            <li>基础设施检测 - 电力线、桥梁巡检</li>
+                            <li>物流配送 - 自主配送和仓储管理</li>
+                            <li>环境监测 - 污染源追踪和生态监测</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">产品成果</h3>
+                    <div class="modal-section-content">
+                        <ul>
+                            <li>完成度：85% - 核心功能已实现</li>
+                            <li>测试覆盖：室内外环境均已验证</li>
+                            <li>性能指标：续航时间 45 分钟，最大速度 15 m/s</li>
+                            <li>用户反馈：用户满意度 4.8/5.0</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Robot Modal -->
+    <div class="modal" id="robotModal">
+        <div class="modal-content">
+            <div class="modal-close" onclick="closeModal('robot')">×</div>
+            <div class="modal-header">
+                <h2 class="modal-title">🤖 AI 机器人平台</h2>
+                <p class="modal-subtitle">多模态交互的智能机器人产品设计</p>
+            </div>
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h3 class="modal-section-title">项目概述</h3>
+                    <div class="modal-section-content">
+                        <p>一个集成语音、视觉、触觉多模态交互的智能机器人平台。通过大模型驱动的对话系统，机器人可以理解复杂的用户意图，执行多样化的任务，并提供个性化的交互体验。</p>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">核心功能</h3>
+                    <div class="modal-section-content">
+                        <ul>
+                            <li>多模态对话 - 语音、文字、手势识别</li>
+                            <li>情感识别 - 理解用户情绪和意图</li>
+                            <li>任务执行 - 自主规划和执行复杂任务</li>
+                            <li>学习适应 - 从交互中持续学习用户偏好</li>
+                            <li>安全交互 - 内置安全机制和伦理约束</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">技术栈</h3>
+                    <div class="modal-section-content">
+                        <ul>
+                            <li>对话系统：LLaMA 2 + 微调模型</li>
+                            <li>语音处理：Whisper + TTS 引擎</li>
+                            <li>视觉理解：Vision Transformer + CLIP</li>
+                            <li>运动控制：ROS 2 + 动作规划库</li>
+                            <li>学习框架：强化学习 + 模仿学习</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">应用场景</h3>
+                    <div class="modal-section-content">
+                        <ul>
+                            <li>家庭助手 - 日常生活辅助和陪伴</li>
+                            <li>教育机器人 - 个性化教学和互动学习</li>
+                            <li>医疗护理 - 老年人护理和康复辅助</li>
+                            <li>工业应用 - 工厂自动化和质量检测</li>
+                            <li>服务机器人 - 酒店、餐厅等场景服务</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">产品成果</h3>
+                    <div class="modal-section-content">
+                        <ul>
+                            <li>完成度：90% - 大部分功能已实现</li>
+                            <li>对话准确率：92% - 复杂意图理解</li>
+                            <li>响应时间：< 500ms - 实时交互体验</li>
+                            <li>用户满意度：4.9/5.0 - 高度认可</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Integration Modal -->
+    <div class="modal" id="integrationModal">
+        <div class="modal-content">
+            <div class="modal-close" onclick="closeModal('integration')">×</div>
+            <div class="modal-header">
+                <h2 class="modal-title">✨ 无人机-机器人协作系统</h2>
+                <p class="modal-subtitle">多智能体协作的智能系统架构</p>
+            </div>
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h3 class="modal-section-title">项目概述</h3>
+                    <div class="modal-section-content">
+                        <p>一个创新的多智能体协作系统，将无人机和机器人作为统一的智能体网络，通过中央大模型协调器实现高效的任务分配和协作执行。</p>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">核心功能</h3>
+                    <div class="modal-section-content">
+                        <ul>
+                            <li>统一任务理解 - 自然语言转化为多智能体任务</li>
+                            <li>智能任务分配 - 基于能力和状态的最优分配</li>
+                            <li>实时协调 - 多智能体间的动态协调</li>
+                            <li>故障恢复 - 自动检测和恢复故障智能体</li>
+                            <li>性能优化 - 持续学习和策略优化</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">技术架构</h3>
+                    <div class="modal-section-content">
+                        <ul>
+                            <li>中央协调器：GPT-4 + 自定义编排引擎</li>
+                            <li>通信层：MQTT + gRPC 实时通信</li>
+                            <li>决策层：多智能体强化学习框架</li>
+                            <li>执行层：ROS 2 分布式控制系统</li>
+                            <li>监控层：实时性能监测和日志系统</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">应用场景</h3>
+                    <div class="modal-section-content">
+                        <ul>
+                            <li>大规模搜救 - 无人机侦察 + 机器人救援</li>
+                            <li>工业巡检 - 无人机航拍 + 机器人近距离检测</li>
+                            <li>物流配送 - 无人机运输 + 机器人分拣配送</li>
+                            <li>环境治理 - 无人机监测 + 机器人清理</li>
+                            <li>科研探索 - 多智能体协作探索未知环境</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">产品成果</h3>
+                    <div class="modal-section-content">
+                        <ul>
+                            <li>完成度：75% - 核心架构已验证</li>
+                            <li>协作效率：提升 60% - 相比单智能体</li>
+                            <li>系统可靠性：99.2% - 高可用性设计</li>
+                            <li>扩展性：支持 50+ 智能体协作</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Modal functions
+        function openModal(type) {
+            event.preventDefault();
+            const modalMap = {
+                'drone': 'droneModal',
+                'robot': 'robotModal',
+                'integration': 'integrationModal'
+            };
+            const modal = document.getElementById(modalMap[type]);
+            if (modal) {
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal(type) {
+            const modalMap = {
+                'drone': 'droneModal',
+                'robot': 'robotModal',
+                'integration': 'integrationModal'
+            };
+            const modal = document.getElementById(modalMap[type]);
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Close modal when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        });
+
+        // Intersection Observer for fade-in animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href !== '#') {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                }
+            });
+        });
+
+        // Cursor glow effect
+        const cursorGlow = document.querySelector('.cursor-glow');
+        document.addEventListener('mousemove', (e) => {
+            cursorGlow.style.left = (e.clientX - 20) + 'px';
+            cursorGlow.style.top = (e.clientY - 20) + 'px';
+        });
+
+        // Liquid interaction on cards
+        const cards = document.querySelectorAll('.achievement-card, .work-card, .contact-link');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                card.style.setProperty('--mouse-x', x + 'px');
+                card.style.setProperty('--mouse-y', y + 'px');
+            });
+        });
+    </script>
+</body>
+</html>

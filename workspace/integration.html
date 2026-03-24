@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>无人机-机器人协作系统 - Magic Shrimp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #000;
+            --white: #fff;
+            --gray-300: #d2d2d7;
+            --gray-400: #86868b;
+            --gray-500: #6e6e73;
+            --gray-600: #424245;
+            --glass-light: rgba(255, 255, 255, 0.1);
+            --glass-medium: rgba(255, 255, 255, 0.15);
+            --glass-dark: rgba(255, 255, 255, 0.08);
+            --transition: all 0.6s cubic-bezier(0.215, 0.61, 0.355, 1);
+            --transition-fast: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #000 0%, #1a1a1a 50%, #000 100%);
+            color: var(--white);
+            line-height: 1.5;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(100, 200, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(150, 100, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: var(--glass-dark);
+            backdrop-filter: saturate(180%) blur(30px);
+            -webkit-backdrop-filter: saturate(180%) blur(30px);
+            border-bottom: 1px solid var(--glass-light);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 22px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-logo {
+            font-size: 21px;
+            font-weight: 600;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff 0%, #d2d2d7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-back {
+            color: var(--gray-300);
+            text-decoration: none;
+            font-size: 14px;
+            transition: var(--transition-fast);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-light);
+            background: var(--glass-dark);
+        }
+
+        .nav-back:hover {
+            color: #64c8ff;
+            border-color: rgba(100, 200, 255, 0.5);
+        }
+
+        /* Main Content */
+        main {
+            position: relative;
+            z-index: 1;
+            padding-top: 80px;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 60vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 80px 22px;
+        }
+
+        .hero-icon {
+            font-size: 120px;
+            margin-bottom: 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hero-title {
+            font-size: clamp(40px, 8vw, 64px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fff 0%, #64c8ff 50%, #9664ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(18px, 3vw, 28px);
+            color: var(--gray-400);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Section */
+        section {
+            padding: 100px 22px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: clamp(32px, 6vw, 48px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #fff 0%, #64c8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Feature Grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .feature-card {
+            background: var(--glass-medium);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-light);
+            border-radius: 24px;
+            padding: 40px;
+            transition: var(--transition-fast);
+        }
+
+        .feature-card:hover {
+            background: var(--glass-light);
+            border-color: rgba(100, 200, 255, 0.5);
+            transform: translateY(-8px);
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .feature-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #64c8ff;
+        }
+
+        .feature-desc {
+            font-size: 16px;
+            color: var(--gray-400);
+            line-height: 1.6;
+        }
+
+        /* Demo Section */
+        .demo-container {
+            background: var(--glass-medium);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-light);
+            border-radius: 24px;
+            padding: 60px 40px;
+            margin-bottom: 60px;
+        }
+
+        .demo-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 40px;
+            color: #64c8ff;
+        }
+
+        /* Multi-agent visualization */
+        #agentCanvas {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.1) 0%, rgba(150, 100, 255, 0.1) 100%);
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .demo-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #64c8ff 0%, #9664ff 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            box-shadow: 0 4px 15px rgba(100, 200, 255, 0.3);
+        }
+
+        .demo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(100, 200, 255, 0.5);
+        }
+
+        .demo-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Agent Status */
+        .agent-status {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 30px;
+        }
+
+        .agent-item {
+            background: var(--glass-dark);
+            border: 1px solid var(--glass-light);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .agent-icon {
+            font-size: 32px;
+        }
+
+        .agent-info {
+            flex: 1;
+        }
+
+        .agent-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #64c8ff;
+        }
+
+        .agent-status-text {
+            font-size: 12px;
+            color: var(--gray-400);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #64c8ff;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .stat-card {
+            background: var(--glass-dark);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-light);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #64c8ff;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--gray-400);
+        }
+
+        /* Content */
+        .content-section {
+            background: var(--glass-dark);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-light);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .content-section h3 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #64c8ff;
+        }
+
+        .content-section p {
+            font-size: 16px;
+            color: var(--gray-300);
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .content-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .content-section li {
+            padding: 12px 0;
+            padding-left: 30px;
+            position: relative;
+            color: var(--gray-300);
+            font-size: 16px;
+        }
+
+        .content-section li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #64c8ff;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--glass-dark);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-light);
+            padding: 40px 22px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-text {
+            font-size: 12px;
+            color: var(--gray-400);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            section {
+                padding: 60px 22px;
+            }
+
+            .demo-container {
+                padding: 40px 24px;
+            }
+
+            #agentCanvas {
+                height: 300px;
+            }
+
+            .demo-controls {
+                flex-direction: column;
+            }
+
+            .demo-btn {
+                width: 100%;
+            }
+
+            .agent-status {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Magic Shrimp</a>
+            <a href="index.html#works" class="nav-back">← 返回作品</a>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-icon">✨</div>
+            <h1 class="hero-title">无人机-机器人协作系统</h1>
+            <p class="hero-subtitle">多智能体协作的智能系统架构</p>
+        </section>
+
+        <!-- Overview -->
+        <section>
+            <h2 class="section-title">项目概述</h2>
+            <div class="content-section">
+                <p>一个创新的多智能体协作系统，将无人机和机器人作为统一的智能体网络，通过中央大模型协调器实现高效的任务分配和协作执行。</p>
+                <p>系统支持 50+ 个智能体的协同工作，具有高度的可扩展性和容错能力，可应用于大规模搜救、工业巡检、物流配送等复杂场景。</p>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section>
+            <h2 class="section-title">核心功能</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🗣️</div>
+                    <h3 class="feature-title">统一任务理解</h3>
+                    <p class="feature-desc">自然语言转化为多智能体任务，自动分解复杂目标</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3 class="feature-title">智能任务分配</h3>
+                    <p class="feature-desc">基于能力和状态的最优分配，动态负载均衡</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3 class="feature-title">实时协调</h3>
+                    <p class="feature-desc">多智能体间的动态协调，冲突解决机制</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3 class="feature-title">故障恢复</h3>
+                    <p class="feature-desc">自动检测和恢复故障智能体，任务重新分配</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📈</div>
+                    <h3 class="feature-title">性能优化</h3>
+                    <p class="feature-desc">持续学习和策略优化，提升协作效率</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3 class="feature-title">实时监控</h3>
+                    <p class="feature-desc">全面的系统监控和性能分析</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Demo -->
+        <section>
+            <h2 class="section-title">功能演示</h2>
+            <div class="demo-container">
+                <h3 class="demo-title">🤝 多智能体协作演示</h3>
+                <canvas id="agentCanvas"></canvas>
+                <div class="demo-controls">
+                    <button class="demo-btn" onclick="startSimulation()">开始模拟</button>
+                    <button class="demo-btn" onclick="resetSimulation()">重置</button>
+                    <button class="demo-btn" onclick="addAgent()">添加智能体</button>
+                </div>
+                <div class="agent-status" id="agentStatus"></div>
+            </div>
+        </section>
+
+        <!-- Performance Stats -->
+        <section>
+            <h2 class="section-title">性能指标</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">60%</div>
+                    <div class="stat-label">效率提升</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">50+</div>
+                    <div class="stat-label">支持智能体数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">99.2%</div>
+                    <div class="stat-label">系统可靠性</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">< 100ms</div>
+                    <div class="stat-label">协调延迟</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tech Stack -->
+        <section>
+            <h2 class="section-title">技术架构</h2>
+            <div class="content-section">
+                <h3>中央协调器</h3>
+                <ul>
+                    <li>GPT-4 / Claude - 任务理解和规划</li>
+                    <li>自定义编排引擎 - 任务分解和分配</li>
+                    <li>冲突解决算法 - 协调和优化</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>通信层</h3>
+                <ul>
+                    <li>MQTT - 发布-订阅消息传递</li>
+                    <li>gRPC - 高性能 RPC 通信</li>
+                    <li>WebSocket - 实时双向通信</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>决策层</h3>
+                <ul>
+                    <li>多智能体强化学习 - 策略学习</li>
+                    <li>博弈论 - 协作博弈分析</li>
+                    <li>图神经网络 - 关系建模</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>执行层</h3>
+                <ul>
+                    <li>ROS 2 - 分布式控制系统</li>
+                    <li>Docker - 容器化部署</li>
+                    <li>Kubernetes - 编排管理</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Applications -->
+        <section>
+            <h2 class="section-title">应用场景</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🚨</div>
+                    <h3 class="feature-title">大规模搜救</h3>
+                    <p class="feature-desc">无人机侦察 + 机器人救援，快速响应</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏗️</div>
+                    <h3 class="feature-title">工业巡检</h3>
+                    <p class="feature-desc">无人机航拍 + 机器人近距离检测</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📦</div>
+                    <h3 class="feature-title">物流配送</h3>
+                    <p class="feature-desc">无人机运输 + 机器人分拣配送</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌍</div>
+                    <h3 class="feature-title">环境治理</h3>
+                    <p class="feature-desc">无人机监测 + 机器人清理</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔬</div>
+                    <h3 class="feature-title">科研探索</h3>
+                    <p class="feature-desc">多智能体协作探索未知环境</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎬</div>
+                    <h3 class="feature-title">创意制作</h3>
+                    <p class="feature-desc">协作拍摄和内容创作</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results -->
+        <section>
+            <h2 class="section-title">项目成果</h2>
+            <div class="content-section">
+                <h3>完成度与质量</h3>
+                <ul>
+                    <li>完成度：75% - 核心架构已验证</li>
+                    <li>代码质量：85% 测试覆盖率</li>
+                    <li>文档完整性：架构文档和集成指南</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>性能表现</h3>
+                <ul>
+                    <li>协作效率：提升 60% - 相比单智能体</li>
+                    <li>系统可靠性：99.2% - 高可用性设计</li>
+                    <li>协调延迟：< 100ms - 实时响应</li>
+                    <li>扩展性：支持 50+ 智能体协作</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>创新亮点</h3>
+                <ul>
+                    <li>首创的多模态智能体协作框架</li>
+                    <li>大模型驱动的任务理解和规划</li>
+                    <li>自适应的协调和优化算法</li>
+                    <li>高度可扩展的分布式架构</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p class="footer-text">© 2026 Magic Shrimp. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('agentCanvas');
+        const ctx = canvas.getContext('2d');
+        let animationId = null;
+        let isRunning = false;
+        let agents = [];
+        let taskTarget = null;
+
+        class Agent {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.type = type; // 'drone' or 'robot'
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = (Math.random() - 0.5) * 2;
+                this.radius = type === 'drone' ? 6 : 8;
+                this.status = 'idle';
+            }
+
+            update() {
+                if (taskTarget) {
+                    const dx = taskTarget.x - this.x;
+                    const dy = taskTarget.y - this.y;
+                    const dist = Math.hypot(dx, dy);
+                    
+                    if (dist > 10) {
+                        this.vx = (dx / dist) * 2;
+                        this.vy = (dy / dist) * 2;
+                        this.status = 'working';
+                    } else {
+                        this.status = 'completed';
+                    }
+                }
+
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Boundary check
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+                this.x = Math.max(0, Math.min(canvas.width, this.x));
+                this.y = Math.max(0, Math.min(canvas.height, this.y));
+            }
+
+            draw() {
+                const color = this.type === 'drone' ? '#64c8ff' : '#9664ff';
+                const statusColor = this.status === 'working' ? '#ffd700' : this.status === 'completed' ? '#00ff00' : color;
+
+                ctx.fillStyle = statusColor;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = statusColor;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius + 4, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(100, 200, 255, 0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < canvas.width; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i < canvas.height; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.stroke();
+            }
+        }
+
+        function drawTarget() {
+            if (!taskTarget) return;
+            ctx.strokeStyle = '#ff6b6b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(taskTarget.x, taskTarget.y, 15, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(255, 107, 107, 0.2)';
+            ctx.fill();
+        }
+
+        function updateAgentStatus() {
+            const statusDiv = document.getElementById('agentStatus');
+            statusDiv.innerHTML = '';
+            
+            agents.forEach((agent, index) => {
+                const item = document.createElement('div');
+                item.className = 'agent-item';
+                item.innerHTML = `
+                    <div class="agent-icon">${agent.type === 'drone' ? '🚁' : '🤖'}</div>
+                    <div class="agent-info">
+                        <div class="agent-name">智能体 ${index + 1}</div>
+                        <div class="agent-status-text">${agent.status}</div>
+                    </div>
+                    <div class="status-indicator"></div>
+                `;
+                statusDiv.appendChild(item);
+            });
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            drawGrid();
+            drawTarget();
+
+            if (isRunning) {
+                agents.forEach(agent => {
+                    agent.update();
+                    agent.draw();
+                });
+                updateAgentStatus();
+            } else {
+                agents.forEach(agent => agent.draw());
+            }
+
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function startSimulation() {
+            if (!isRunning) {
+                isRunning = true;
+                taskTarget = {
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height
+                };
+            }
+        }
+
+        function resetSimulation() {
+            isRunning = false;
+            taskTarget = null;
+            agents.forEach(agent => {
+                agent.status = 'idle';
+                agent.vx = (Math.random() - 0.5) * 2;
+                agent.vy = (Math.random() - 0.5) * 2;
+            });
+        }
+
+        function addAgent() {
+            if (agents.length < 10) {
+                const type = Math.random() > 0.5 ? 'drone' : 'robot';
+                agents.push(new Agent(
+                    Math.random() * canvas.width,
+                    Math.random() * canvas.height,
+                    type
+                ));
+                updateAgentStatus();
+            }
+        }
+
+        // Initialize
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Create initial agents
+        for (let i = 0; i < 3; i++) {
+            agents.push(new Agent(
+                Math.random() * canvas.width,
+                Math.random() * canvas.height,
+                i % 2 === 0 ? 'drone' : 'robot'
+            ));
+        }
+
+        updateAgentStatus();
+        animate();
+    </script>
+</body>
+</html>

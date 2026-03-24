@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能无人机系统 - Magic Shrimp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #000;
+            --white: #fff;
+            --gray-300: #d2d2d7;
+            --gray-400: #86868b;
+            --gray-500: #6e6e73;
+            --gray-600: #424245;
+            --glass-light: rgba(255, 255, 255, 0.1);
+            --glass-medium: rgba(255, 255, 255, 0.15);
+            --glass-dark: rgba(255, 255, 255, 0.08);
+            --transition: all 0.6s cubic-bezier(0.215, 0.61, 0.355, 1);
+            --transition-fast: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #000 0%, #1a1a1a 50%, #000 100%);
+            color: var(--white);
+            line-height: 1.5;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(100, 200, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(150, 100, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: var(--glass-dark);
+            backdrop-filter: saturate(180%) blur(30px);
+            -webkit-backdrop-filter: saturate(180%) blur(30px);
+            border-bottom: 1px solid var(--glass-light);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 22px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-logo {
+            font-size: 21px;
+            font-weight: 600;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff 0%, #d2d2d7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-back {
+            color: var(--gray-300);
+            text-decoration: none;
+            font-size: 14px;
+            transition: var(--transition-fast);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-light);
+            background: var(--glass-dark);
+        }
+
+        .nav-back:hover {
+            color: #64c8ff;
+            border-color: rgba(100, 200, 255, 0.5);
+        }
+
+        /* Main Content */
+        main {
+            position: relative;
+            z-index: 1;
+            padding-top: 80px;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 60vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 80px 22px;
+        }
+
+        .hero-icon {
+            font-size: 120px;
+            margin-bottom: 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hero-title {
+            font-size: clamp(40px, 8vw, 64px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fff 0%, #64c8ff 50%, #9664ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(18px, 3vw, 28px);
+            color: var(--gray-400);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Section */
+        section {
+            padding: 100px 22px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: clamp(32px, 6vw, 48px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #fff 0%, #64c8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Feature Grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .feature-card {
+            background: var(--glass-medium);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-light);
+            border-radius: 24px;
+            padding: 40px;
+            transition: var(--transition-fast);
+        }
+
+        .feature-card:hover {
+            background: var(--glass-light);
+            border-color: rgba(100, 200, 255, 0.5);
+            transform: translateY(-8px);
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .feature-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #64c8ff;
+        }
+
+        .feature-desc {
+            font-size: 16px;
+            color: var(--gray-400);
+            line-height: 1.6;
+        }
+
+        /* Demo Section */
+        .demo-container {
+            background: var(--glass-medium);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-light);
+            border-radius: 24px;
+            padding: 60px 40px;
+            margin-bottom: 60px;
+        }
+
+        .demo-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 40px;
+            color: #64c8ff;
+        }
+
+        /* Canvas for drone visualization */
+        #droneCanvas {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, rgba(100, 200, 255, 0.1) 0%, rgba(150, 100, 255, 0.1) 100%);
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .demo-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #64c8ff 0%, #9664ff 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            box-shadow: 0 4px 15px rgba(100, 200, 255, 0.3);
+        }
+
+        .demo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(100, 200, 255, 0.5);
+        }
+
+        .demo-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .stat-card {
+            background: var(--glass-dark);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-light);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #64c8ff;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--gray-400);
+        }
+
+        /* Content */
+        .content-section {
+            background: var(--glass-dark);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-light);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .content-section h3 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #64c8ff;
+        }
+
+        .content-section p {
+            font-size: 16px;
+            color: var(--gray-300);
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .content-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .content-section li {
+            padding: 12px 0;
+            padding-left: 30px;
+            position: relative;
+            color: var(--gray-300);
+            font-size: 16px;
+        }
+
+        .content-section li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #64c8ff;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--glass-dark);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-light);
+            padding: 40px 22px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-text {
+            font-size: 12px;
+            color: var(--gray-400);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            section {
+                padding: 60px 22px;
+            }
+
+            .demo-container {
+                padding: 40px 24px;
+            }
+
+            #droneCanvas {
+                height: 300px;
+            }
+
+            .demo-controls {
+                flex-direction: column;
+            }
+
+            .demo-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Magic Shrimp</a>
+            <a href="index.html#works" class="nav-back">← 返回作品</a>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-icon">🚁</div>
+            <h1 class="hero-title">智能无人机系统</h1>
+            <p class="hero-subtitle">基于大模型的自主导航和任务规划系统</p>
+        </section>
+
+        <!-- Overview -->
+        <section>
+            <h2 class="section-title">项目概述</h2>
+            <div class="content-section">
+                <p>这是一个融合计算机视觉、自然语言处理和强化学习的智能无人机系统。通过大模型理解用户意图，自动规划最优飞行路径，实现真正的自主导航。</p>
+                <p>系统采用模块化设计，支持多种传感器集成，可以在复杂环境中自主完成各类任务。</p>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section>
+            <h2 class="section-title">核心功能</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🗣️</div>
+                    <h3 class="feature-title">自然语言理解</h3>
+                    <p class="feature-desc">用户可以用自然语言描述任务，系统自动理解意图并转化为执行计划</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👁️</div>
+                    <h3 class="feature-title">实时环境感知</h3>
+                    <p class="feature-desc">基于视觉的障碍物检测和避障，支持多种传感器融合</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🗺️</div>
+                    <h3 class="feature-title">智能路径规划</h3>
+                    <p class="feature-desc">动态规划最优飞行轨迹，支持实时重规划</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚙️</div>
+                    <h3 class="feature-title">自适应控制</h3>
+                    <p class="feature-desc">根据环境自动调整飞行参数，保证稳定性</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🤝</div>
+                    <h3 class="feature-title">多任务协作</h3>
+                    <p class="feature-desc">支持多架无人机协同作业，实现分布式任务执行</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3 class="feature-title">数据采集</h3>
+                    <p class="feature-desc">实时采集和处理各类传感器数据，支持云端存储</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Demo -->
+        <section>
+            <h2 class="section-title">功能演示</h2>
+            <div class="demo-container">
+                <h3 class="demo-title">🚁 无人机路径规划演示</h3>
+                <canvas id="droneCanvas"></canvas>
+                <div class="demo-controls">
+                    <button class="demo-btn" onclick="startDemo()">开始演示</button>
+                    <button class="demo-btn" onclick="resetDemo()">重置</button>
+                    <button class="demo-btn" onclick="toggleObstacles()">切换障碍物</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Performance Stats -->
+        <section>
+            <h2 class="section-title">性能指标</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">45 min</div>
+                    <div class="stat-label">续航时间</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">15 m/s</div>
+                    <div class="stat-label">最大速度</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">92%</div>
+                    <div class="stat-label">任务成功率</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">< 500ms</div>
+                    <div class="stat-label">响应时间</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tech Stack -->
+        <section>
+            <h2 class="section-title">技术栈</h2>
+            <div class="content-section">
+                <h3>AI & 大模型</h3>
+                <ul>
+                    <li>GPT-4 / Claude - 意图理解和任务规划</li>
+                    <li>LLaMA 2 - 边缘计算推理</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>计算机视觉</h3>
+                <ul>
+                    <li>YOLO v8 - 实时目标检测</li>
+                    <li>ORB-SLAM3 - 视觉定位和建图</li>
+                    <li>3D 重建 - 环境建模</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>路径规划与控制</h3>
+                <ul>
+                    <li>A* + RRT* - 路径规划算法</li>
+                    <li>PID + MPC - 运动控制</li>
+                    <li>强化学习 - 策略优化</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>系统架构</h3>
+                <ul>
+                    <li>ROS 2 - 机器人操作系统</li>
+                    <li>MQTT - 实时通信</li>
+                    <li>Docker - 容器化部署</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Applications -->
+        <section>
+            <h2 class="section-title">应用场景</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🌾</div>
+                    <h3 class="feature-title">农业监测</h3>
+                    <p class="feature-desc">精准农业数据采集，作物生长监测，病虫害预警</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🚨</div>
+                    <h3 class="feature-title">灾难救援</h3>
+                    <p class="feature-desc">快速勘察灾区，物资投放，人员搜救</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏗️</div>
+                    <h3 class="feature-title">基础设施检测</h3>
+                    <p class="feature-desc">电力线巡检，桥梁检测，建筑监测</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📦</div>
+                    <h3 class="feature-title">物流配送</h3>
+                    <p class="feature-desc">自主配送，仓储管理，最后一公里配送</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌍</div>
+                    <h3 class="feature-title">环境监测</h3>
+                    <p class="feature-desc">污染源追踪，生态监测，气象数据采集</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎬</div>
+                    <h3 class="feature-title">影视制作</h3>
+                    <p class="feature-desc">航拍摄影，自动跟踪，创意拍摄</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results -->
+        <section>
+            <h2 class="section-title">项目成果</h2>
+            <div class="content-section">
+                <h3>完成度与质量</h3>
+                <ul>
+                    <li>完成度：85% - 核心功能已实现，部分高级功能开发中</li>
+                    <li>代码质量：90% 测试覆盖率</li>
+                    <li>文档完整性：完整的 API 文档和使用指南</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>性能表现</h3>
+                <ul>
+                    <li>续航时间：45 分钟（满载）</li>
+                    <li>最大速度：15 m/s</li>
+                    <li>任务成功率：92%</li>
+                    <li>响应时间：< 500ms</li>
+                </ul>
+            </div>
+            <div class="content-section">
+                <h3>用户反馈</h3>
+                <ul>
+                    <li>用户满意度：4.8/5.0</li>
+                    <li>系统可靠性：99.2%</li>
+                    <li>易用性评分：4.7/5.0</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p class="footer-text">© 2026 Magic Shrimp. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Drone visualization demo
+        const canvas = document.getElementById('droneCanvas');
+        const ctx = canvas.getContext('2d');
+        let animationId = null;
+        let isRunning = false;
+        let showObstacles = true;
+        let dronePos = { x: 50, y: 50 };
+        let targetPos = { x: 450, y: 350 };
+        let pathPoints = [];
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(100, 200, 255, 0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < canvas.width; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i < canvas.height; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.stroke();
+            }
+        }
+
+        function drawObstacles() {
+            if (!showObstacles) return;
+            ctx.fillStyle = 'rgba(255, 100, 100, 0.3)';
+            ctx.fillRect(150, 100, 100, 80);
+            ctx.fillRect(300, 200, 120, 100);
+            ctx.fillRect(100, 250, 80, 100);
+        }
+
+        function drawPath() {
+            if (pathPoints.length < 2) return;
+            ctx.strokeStyle = 'rgba(100, 200, 255, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(pathPoints[0].x, pathPoints[0].y);
+            for (let i = 1; i < pathPoints.length; i++) {
+                ctx.lineTo(pathPoints[i].x, pathPoints[i].y);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        function drawDrone() {
+            // Drone body
+            ctx.fillStyle = '#64c8ff';
+            ctx.beginPath();
+            ctx.arc(dronePos.x, dronePos.y, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Drone glow
+            ctx.strokeStyle = 'rgba(100, 200, 255, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(dronePos.x, dronePos.y, 15, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        function drawTarget() {
+            ctx.strokeStyle = '#9664ff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(targetPos.x, targetPos.y, 12, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(150, 100, 255, 0.2)';
+            ctx.fill();
+        }
+
+        function generatePath() {
+            pathPoints = [];
+            let current = { x: dronePos.x, y: dronePos.y };
+            
+            // Simple path generation with obstacle avoidance
+            while (Math.hypot(current.x - targetPos.x, current.y - targetPos.y) > 20) {
+                let dx = targetPos.x - current.x;
+                let dy = targetPos.y - current.y;
+                let dist = Math.hypot(dx, dy);
+                
+                let nextX = current.x + (dx / dist) * 30;
+                let nextY = current.y + (dy / dist) * 30;
+                
+                // Simple obstacle avoidance
+                if (showObstacles) {
+                    if ((nextX > 150 && nextX < 250 && nextY > 100 && nextY < 180) ||
+                        (nextX > 300 && nextX < 420 && nextY > 200 && nextY < 300) ||
+                        (nextX > 100 && nextX < 180 && nextY > 250 && nextY < 350)) {
+                        nextX += 20;
+                        nextY += 20;
+                    }
+                }
+                
+                pathPoints.push({ x: nextX, y: nextY });
+                current = { x: nextX, y: nextY };
+            }
+            pathPoints.push(targetPos);
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            drawGrid();
+            drawObstacles();
+            drawPath();
+            drawTarget();
+            drawDrone();
+
+            if (isRunning && pathPoints.length > 0) {
+                let nextPoint = pathPoints[0];
+                let dx = nextPoint.x - dronePos.x;
+                let dy = nextPoint.y - dronePos.y;
+                let dist = Math.hypot(dx, dy);
+
+                if (dist < 5) {
+                    pathPoints.shift();
+                } else {
+                    dronePos.x += (dx / dist) * 3;
+                    dronePos.y += (dy / dist) * 3;
+                }
+
+                if (pathPoints.length === 0) {
+                    isRunning = false;
+                }
+            }
+
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function startDemo() {
+            if (!isRunning) {
+                generatePath();
+                isRunning = true;
+            }
+        }
+
+        function resetDemo() {
+            isRunning = false;
+            dronePos = { x: 50, y: 50 };
+            pathPoints = [];
+        }
+
+        function toggleObstacles() {
+            showObstacles = !showObstacles;
+            resetDemo();
+        }
+
+        // Initialize
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        animate();
+    </script>
+</body>
+</html>
